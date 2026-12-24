@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batch Studio for ComfyUI</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJCYXRjaCBTdHVkaW8iPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmcm9udCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNmNkODYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzQ4NjNhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI4IiBmaWxsPSIjMWIxODEzIi8+CiAgPHJlY3QgeD0iNDYiIHk9IjIyIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxMiIgZmlsbD0iIzFiMTgxMyIgc3Ryb2tlPSIjNmY1YTM0IiBzdHJva2Utd2lkdGg9IjUiLz4KICA8cmVjdCB4PSIzNCIgeT0iMzQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjEyIiBmaWxsPSIjMWIxODEzIiBzdHJva2U9IiNhOTgyNGEiIHN0cm9rZS13aWR0aD0iNSIvPgogIDxyZWN0IHg9IjIwIiB5PSI0NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTMiIGZpbGw9InVybCgjZnJvbnQpIi8+CiAgPGNpcmNsZSBjeD0iMzkiIGN5PSI2MyIgcj0iNyIgZmlsbD0iIzFiMTgxMyIvPgogIDxwYXRoIGQ9Ik0yNyA5OCA0NiA3NSA1OCA4OSA2NiA4MCA3OCA5OFoiIGZpbGw9IiMxYjE4MTMiLz4KPC9zdmc+Cg==">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#12100c;
+    --panel:#1b1813;
+    --panel-2:#231f18;
+    --border:#2f2a1f;
+    --border-2:#474029;
+    --text:#f1e9d8;
+    --text-dim:#b6a98c;
+    --text-faint:#8b7f64;
+    --accent:#d39a45;
+    --accent-hi:#ecbb6c;
+    --on-accent:#1c1508;
+    --ok:#92b57b;
+    --danger:#c25a43;
+    --danger-hi:#e47a62;
+    --mono:ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --sans:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --header:60px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);}
+  a{color:var(--accent-hi);}
+  h1,h2{font-weight:600;margin:0;}
+  code{font-family:var(--mono);font-size:0.95em;background:var(--panel-2);padding:1px 4px;border-radius:4px;}
+
+  header{
+    position:sticky;top:0;z-index:5;height:var(--header);
+    display:flex;align-items:center;gap:12px;padding:0 20px;
+    border-bottom:1px solid var(--border);background:var(--bg);
+  }
+  header .logo{width:34px;height:34px;flex:none;}
+  header h1{font-size:17px;letter-spacing:0.2px;white-space:nowrap;}
+  header .tag{color:var(--text-faint);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  header .conn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-size:12px;white-space:nowrap;}
+  .conn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--text-faint);}
+  .conn.ok::before{background:var(--ok);box-shadow:0 0 0 3px rgba(146,181,123,0.2);}
+  .conn.err::before{background:var(--danger-hi);box-shadow:0 0 0 3px rgba(228,122,98,0.2);}
+
+  .layout{display:grid;grid-template-columns:340px minmax(0,1fr);align-items:start;}
+  .sidebar{
+    position:sticky;top:var(--header);height:calc(100vh - var(--header));overflow-y:auto;
+    border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:14px;
+  }
+  .sidebar > *{flex-shrink:0;}
+  .main{padding:16px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  @media (max-width:920px){
+    .layout{grid-template-columns:minmax(0,1fr);}
+    .sidebar{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--border);}
+    header .tag{display:none;}
+  }
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px 16px;}
+  .card > h2{
+    font-size:11.5px;text-transform:uppercase;letter-spacing:0.09em;color:var(--text-dim);
+    margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .card > h2 .hint{text-transform:none;letter-spacing:0;font-size:11px;color:var(--text-faint);font-weight:400;}
+  label{display:block;font-size:12px;color:var(--text-dim);margin:10px 0 4px;}
+  label:first-of-type{margin-top:0;}
+  label .hint{color:var(--text-faint);}
+  input[type=text],input[type=number],input[type=url],select,textarea{
+    width:100%;background:var(--panel-2);border:1px solid var(--border-2);color:var(--text);
+    padding:7px 10px;border-radius:7px;font:13px var(--sans);
+  }
+  input[type=number]{font-family:var(--mono);}
+  input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;}
+  textarea{resize:vertical;min-height:64px;}
+  input:disabled{opacity:0.7;}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{
+    outline:2px solid var(--accent-hi);outline-offset:1px;
+  }
+  .row{display:flex;gap:8px;}
+  .row > *{flex:1;min-width:0;}
+  .row-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  button{
+    background:var(--panel-2);border:1px solid var(--border-2);color:var(--text);
+    padding:7px 14px;border-radius:7px;font:13px var(--sans);cursor:pointer;
+    transition:border-color 0.15s,background-color 0.15s;
+  }
+  button:hover:not(:disabled){border-color:var(--accent);}
+  button:disabled{opacity:0.4;cursor:not-allowed;}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;}
+  button.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var(--accent-hi);}
+  button.danger{border-color:var(--danger);color:var(--danger-hi);}
+  button.danger:hover:not(:disabled){background:var(--danger);color:var(--on-accent);}
+  button.ghost{background:transparent;border-color:transparent;color:var(--text-dim);padding:3px 6px;}
+  button.ghost:hover:not(:disabled){color:var(--text);border-color:var(--border-2);}
+
+  .filebtn{
+    display:block;margin:0;border:1.5px dashed var(--border-2);border-radius:8px;padding:14px 12px;
+    text-align:center;font-size:12.5px;color:var(--text-dim);cursor:pointer;background:var(--panel-2);
+    transition:border-color 0.15s,background-color 0.15s;
+  }
+  .filebtn:hover,.filebtn.over{border-color:var(--accent);color:var(--text);}
+  .filebtn.over{background:rgba(211,154,69,0.12);}
+  .filebtn input{display:none;}
+  .filebtn.small-ok{border-style:solid;border-color:var(--ok);color:var(--text);}
+  .status-line{font-size:11.5px;color:var(--text-faint);margin-top:6px;word-break:break-word;}
+  .status-line.ok{color:var(--ok);}
+  .status-line.err{color:var(--danger-hi);}
+  .note{font-size:11.5px;color:var(--text-faint);margin-top:8px;}
+  details{border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:var(--panel-2);}
+  details summary{cursor:pointer;font-size:12px;color:var(--text-dim);}
+  details[open] summary{margin-bottom:8px;}
+
+  .pillbar{display:flex;gap:6px;flex-wrap:wrap;}
+  .pill{
+    border:1px solid var(--border-2);background:var(--panel-2);color:var(--text-dim);
+    padding:3px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;
+  }
+  .pill:hover{border-color:var(--accent);color:var(--text);}
+  .badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;border:1px solid var(--border-2);color:var(--text-dim);}
+  .badge.queued,.badge.uploading,.badge.running{color:var(--accent-hi);border-color:var(--accent);}
+  .badge.done{color:var(--ok);border-color:var(--ok);}
+  .badge.failed{color:var(--danger-hi);border-color:var(--danger);}
+
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+  .spacer{flex:1;}
+  .overall{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .overall .status-line{margin:0;white-space:nowrap;}
+  .progress-wrap{height:5px;background:var(--panel-2);border-radius:99px;overflow:hidden;border:1px solid var(--border-2);}
+  .overall .progress-wrap{flex:1;height:9px;}
+  td .progress-wrap{width:90px;margin-top:8px;}
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-hi));transition:width 0.2s;}
+
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-faint);padding:6px 8px;border-bottom:1px solid var(--border-2);}
+  td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tbody tr:hover td{background:rgba(211,154,69,0.05);}
+  .prompt-cell{min-width:200px;max-width:380px;}
+  .prompt-cell .txt{max-height:4.5em;overflow:hidden;color:var(--text-dim);cursor:pointer;}
+  .prompt-cell .txt.expanded{max-height:none;}
+  .thumb,.thumb-slot{width:56px;height:56px;border-radius:7px;border:1px solid var(--border-2);background:var(--panel-2);}
+  .thumb{display:block;object-fit:cover;cursor:pointer;}
+  .thumb.result{width:84px;height:84px;}
+  .thumb-slot{border-style:dashed;display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-size:10px;text-align:center;line-height:1.2;cursor:pointer;}
+  .thumb-slot:hover{border-color:var(--accent);color:var(--text);}
+
+  .empty-state{padding:34px 16px;text-align:center;color:var(--text-dim);border:1px dashed var(--border-2);border-radius:8px;}
+  .steps{list-style:none;margin:0;padding:0;display:inline-block;text-align:left;counter-reset:step;}
+  .steps li{counter-increment:step;display:flex;gap:12px;align-items:center;padding:7px 0;}
+  .steps li::before{
+    content:counter(step);width:26px;height:26px;flex:none;border-radius:50%;border:1px solid var(--border-2);
+    display:grid;place-items:center;font:12px var(--mono);
+  }
+  .steps li.done{color:var(--text-faint);}
+  .steps li.done::before{content:"\2713";border-color:var(--ok);color:var(--ok);}
+
+  .log{
+    background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;
+    font:11.5px var(--mono);color:var(--text-dim);height:120px;overflow-y:auto;white-space:pre-wrap;
+  }
+  .log .l-err{color:var(--danger-hi);}
+  .log .l-ok{color:var(--ok);}
+  .bible-view{max-height:180px;overflow-y:auto;font-size:12px;color:var(--text-dim);white-space:pre-wrap;}
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+
+<header>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="logo" aria-hidden="true">
+    <defs>
+      <linearGradient id="logoFront" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6cd86"/>
+        <stop offset="1" stop-color="#c4863a"/>
+      </linearGradient>
+    </defs>
+    <rect width="128" height="128" rx="28" fill="#1b1813"/>
+    <rect x="46" y="22" width="60" height="60" rx="12" fill="#1b1813" stroke="#6f5a34" stroke-width="5"/>
+    <rect x="34" y="34" width="60" height="60" rx="12" fill="#1b1813" stroke="#a9824a" stroke-width="5"/>
+    <rect x="20" y="44" width="64" height="64" rx="13" fill="url(#logoFront)"/>
+    <circle cx="39" cy="63" r="7" fill="#1b1813"/>
+    <path d="M27 98 46 75 58 89 66 80 78 98Z" fill="#1b1813"/>
+  </svg>
+  <h1>Batch Studio</h1>
+  <span class="tag">bulk image generation for your own ComfyUI</span>
+  <span class="tag" id="restoreNotice"></span>
+  <button class="conn" id="connPill" title="Test the connection">Not connected</button>
+</header>
+
+<div class="layout">
+  <!-- ============ SIDEBAR ============ -->
+  <div class="sidebar">
+
+    <div class="card">
+      <h2>ComfyUI connection</h2>
+      <label for="serverInput">Server address</label>
+      <input type="url" id="serverInput" placeholder="http://127.0.0.1:8188">
+      <div class="row" style="margin-top:8px;">
+        <button id="btnTestConn">Test connection</button>
+      </div>
+      <div class="status-line" id="connStatus">Not tested yet.</div>
+      <div class="note">Type the address your ComfyUI runs on: this computer, another machine on your network, or a hosted one. It is remembered in this browser. If the test fails, start ComfyUI with <code>--enable-cors-header</code>.</div>
+    </div>
+
+    <div class="card">
+      <h2>Workflow (API format)</h2>
+      <label class="filebtn" id="workflowDrop">
+        <span id="workflowLabel">Click to upload your workflow JSON</span>
+        <input type="file" id="workflowInput" accept="application/json,.json">
+      </label>
+      <div class="status-line" id="workflowStatus"></div>
+      <details id="mappingDetails" style="display:none;margin-top:8px;">
+        <summary>Node mapping</summary>
+        <div class="note">Found automatically. Change one if it picked the wrong node.</div>
+        <label for="mapPositive">Prompt goes into</label>
+        <select id="mapPositive"></select>
+        <label for="mapNegative">Negative prompt goes into</label>
+        <select id="mapNegative"></select>
+        <label for="mapImage">Reference image goes into</label>
+        <select id="mapImage"></select>
+      </details>
+    </div>
+
+    <div class="card" id="modelsCard" style="display:none;">
+      <h2>Models</h2>
+      <div id="modelFields"></div>
+      <div class="note" id="modelsNote"></div>
+    </div>
+
+    <div class="card" id="sizeCard" style="display:none;">
+      <h2>Size</h2>
+      <div class="row">
+        <div data-role="width"><label for="widthInput">Width</label><input type="number" id="widthInput" step="8"></div>
+        <div data-role="height"><label for="heightInput">Height</label><input type="number" id="heightInput" step="8"></div>
+      </div>
+      <div class="pillbar" id="sizePills" style="margin-top:8px;"></div>
+      <div data-role="batch"><label for="batchInput">Images per prompt</label><input type="number" id="batchInput" min="1" step="1"></div>
+    </div>
+
+    <div class="card" id="qualityCard" style="display:none;">
+      <h2>Quality settings</h2>
+      <div data-role="steps">
+        <label for="presetSelect">Preset <span class="hint">(changes steps only)</span></label>
+        <select id="presetSelect">
+          <option value="draft">Draft (faster)</option>
+          <option value="default" selected>Workflow default</option>
+          <option value="high">High (slower)</option>
+          <option value="custom">Custom</option>
+        </select>
+        <label for="stepsInput">Steps</label><input type="number" id="stepsInput" min="1" step="1">
+      </div>
+      <div data-role="cfg"><label for="cfgInput">CFG</label><input type="number" id="cfgInput" step="0.1"></div>
+      <div data-role="guidance"><label for="guidanceInput">Guidance</label><input type="number" id="guidanceInput" step="0.1"></div>
+      <div data-role="sampler"><label for="samplerInput">Sampler</label><input type="text" id="samplerInput" list="samplerList"><datalist id="samplerList"></datalist></div>
+      <div data-role="scheduler"><label for="schedulerInput">Scheduler</label><input type="text" id="schedulerInput" list="schedulerList"><datalist id="schedulerList"></datalist></div>
+      <div data-role="denoise"><label for="denoiseInput">Denoise</label><input type="number" id="denoiseInput" min="0" max="1" step="0.01"></div>
+      <div class="note">Starting values come from your workflow. Anything you leave alone is sent exactly as saved.</div>
+    </div>
+
+    <div class="card" id="extrasCard" style="display:none;">
+      <h2>Adapter and upscale settings</h2>
+      <div class="note" id="extrasNote"></div>
+      <div id="extraFields"></div>
+    </div>
+
+    <div class="card">
+      <h2>Prompts and file names</h2>
+      <div id="negativeWrap" style="display:none;">
+        <label for="negativeInput">Negative prompt <span class="hint">(every job)</span></label>
+        <textarea id="negativeInput" placeholder="(left empty)"></textarea>
+      </div>
+      <label for="templateInput">Download file name</label>
+      <input type="text" id="templateInput" placeholder="image_{n}">
+      <div class="note">Use {n} for the row number, or any column from your CSV, such as {chapter} or {name}.</div>
+      <div id="prefixWrap" style="display:none;">
+        <label for="prefixInput">Prefix for ComfyUI's own saved copy</label>
+        <input type="text" id="prefixInput">
+      </div>
+      <label for="seedMode">Seed</label>
+      <select id="seedMode">
+        <option value="random" selected>Random per job</option>
+        <option value="fixed">Fixed value (same every job)</option>
+      </select>
+      <input type="number" id="fixedSeedInput" style="margin-top:6px;display:none;">
+    </div>
+
+    <div class="card">
+      <h2>Reference notes <span class="hint">optional, read-only</span></h2>
+      <label class="filebtn" id="notesDrop">
+        <span id="notesLabel">Open text files to keep beside your prompts</span>
+        <input type="file" id="notesInput" accept=".txt,.md,text/plain" multiple>
+      </label>
+      <details style="margin-top:8px;display:none;" id="notesDetails">
+        <summary>View notes</summary>
+        <div class="bible-view" id="notesView"></div>
+      </details>
+    </div>
+
+    <button class="danger" id="btnClearAll" style="align-self:flex-start;">Clear all data &amp; start over</button>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <div class="card">
+      <h2>Jobs CSV</h2>
+      <label class="filebtn" id="csvDrop">
+        <span id="csvLabel">Click to upload your prompts CSV</span>
+        <input type="file" id="csvInput" accept=".csv,text/csv">
+      </label>
+      <div class="status-line" id="csvStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>Reference image for all jobs</h2>
+      <div class="row-inline">
+        <label class="filebtn" id="bulkImageDrop" style="flex:1;margin:0;">
+          <span id="bulkImageLabel">Choose an image</span>
+          <input type="file" id="bulkImageInput" accept="image/*">
+        </label>
+        <button id="btnApplyBulkImage">Apply to all jobs</button>
+        <button id="btnClearAllImages" class="ghost">Clear all</button>
+      </div>
+      <div class="note" id="imageNote">Only used when your workflow has an image input. Click a job's thumbnail to give it a different image.</div>
+    </div>
+
+    <div class="card">
+      <h2>Batch <span class="hint" id="jobCountLabel"></span></h2>
+      <div class="toolbar">
+        <button class="primary" id="btnStart">Start batch</button>
+        <button id="btnPause" disabled>Pause</button>
+        <button id="btnResume" style="display:none;">Resume</button>
+        <button class="danger" id="btnStop" disabled>Stop</button>
+        <span class="spacer"></span>
+        <button id="btnRetryFailed" style="display:none;">Retry failed</button>
+      </div>
+      <div class="toolbar">
+        <button id="btnDownloadAll">Download all completed…</button>
+        <span class="status-line" style="margin:0;">Asks you to pick a folder where the browser allows it.</span>
+      </div>
+      <div class="overall">
+        <span class="status-line" id="overallLabel">No jobs loaded.</span>
+        <div class="progress-wrap"><div class="progress-bar" id="overallBar"></div></div>
+      </div>
+      <div id="jobsEmpty" class="empty-state">
+        <ol class="steps">
+          <li id="stepConnect">Connect to your ComfyUI</li>
+          <li id="stepWorkflow">Upload a workflow exported in API format</li>
+          <li id="stepCsv">Upload a CSV with a prompt column</li>
+        </ol>
+      </div>
+      <div class="table-wrap" style="display:none;" id="jobsTableWrap">
+        <table>
+          <thead><tr><th>#</th><th>Ref image</th><th>File name</th><th>Prompt</th><th>Seed</th><th>Status</th><th>Result</th></tr></thead>
+          <tbody id="jobsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Log</h2>
+      <div class="log" id="logBox"></div>
+    </div>
+
+  </div>
+</div>
+
+<input type="file" id="hiddenImageInput" accept="image/*" style="display:none;">
+
+<script id="core">
+/* Logic with no page or network access, so it can be tested on its own (tests/core.test.js). */
+const Core = (function(){
+  "use strict";
+
+  // ComfyUI's own out-of-the-box address. Anyone running it elsewhere types theirs in the app.
+  const DEFAULT_SERVER = "http://127.0.0.1:8188";
+  const MODEL_FILE = /\.(safetensors|ckpt|pt|pth|bin|gguf|sft|onnx)$/i;
+  const MODEL_KEY = /^(ckpt|unet|vae|clip|lora|control_net|style_model|model|upscale_model)_name\d?$/i;
+  const TEXT_KEYS = ["text","prompt","text_g","text_l","clip_l","t5xxl","string","value"];
+
+  function normalizeServerUrl(text){
+    let url = String(text || "").trim();
+    if(!url) return DEFAULT_SERVER;
+    if(!/^https?:\/\//i.test(url)) url = "http://" + url;
+    return url.replace(/\/+$/, "");
+  }
+
+  /* ---------- CSV and file names ---------- */
+  function parseCSV(text){
+    text = text.replace(/^\uFEFF/, "");
+    const rows = [];
+    let row = [], field = "", inQuotes = false;
+    for(let i = 0; i < text.length; i++){
+      const c = text[i];
+      if(inQuotes){
+        if(c === '"'){
+          if(text[i+1] === '"'){ field += '"'; i++; } else inQuotes = false;
+        } else field += c;
+      } else if(c === '"') inQuotes = true;
+      else if(c === ","){ row.push(field); field = ""; }
+      else if(c === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+      else if(c !== "\r") field += c;
+    }
+    if(field.length || row.length){ row.push(field); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim() !== ""));
+  }
+
+  function csvToRows(text){
+    const table = parseCSV(text);
+    if(!table.length) return { columns: [], rows: [] };
+    const columns = table[0].map(h => h.trim().toLowerCase());
+    if(!columns.includes("prompt")) throw new Error('The CSV needs a "prompt" column.');
+    const rows = table.slice(1).map(cells => {
+      const row = {};
+      columns.forEach((c, i) => { row[c] = (cells[i] === undefined ? "" : cells[i]).trim(); });
+      return row;
+    });
+    return { columns, rows };
+  }
+
+  function defaultTemplate(columns){
+    if(columns.includes("chapter") && columns.includes("shot")) return "chap{chapter}_scene{shot}";
+    const own = ["filename","name","id"].find(c => columns.includes(c));
+    return own ? "{" + own + "}" : "image_{n}";
+  }
+
+  function safeName(text){
+    return String(text == null ? "" : text)
+      .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-")
+      .replace(/^[.\s]+|[.\s]+$/g, "");
+  }
+
+  function fileLabel(template, row, index, total){
+    const n = String(index + 1).padStart(Math.max(3, String(total).length), "0");
+    const label = String(template || "image_{n}").replace(/\{([^{}]+)\}/g, (_, key) => {
+      const k = key.trim().toLowerCase();
+      return k === "n" ? n : (safeName(row && row[k]) || n);
+    });
+    return safeName(label) || "image_" + n;
+  }
+
+  function uniqueNames(labels){
+    const used = new Set();
+    return labels.map(label => {
+      let name = label, k = 2;
+      while(used.has(name.toLowerCase())) name = label + "_" + (k++);
+      used.add(name.toLowerCase());
+      return name;
+    });
+  }
+
+  /* ---------- Reading a workflow ---------- */
+  const isLink = v => Array.isArray(v) && v.length === 2 && typeof v[1] === "number" && (typeof v[0] === "string" || typeof v[0] === "number");
+  const tagOf = f => f.node + "|" + f.key;
+  const inputOf = (wf, f) => (wf[f.node] ? wf[f.node].inputs[f.key] : undefined);
+  const nodeTitle = (wf, id) => (wf[id]._meta && wf[id]._meta.title) || wf[id].class_type;
+
+  function isApiWorkflow(json){
+    if(!json || typeof json !== "object" || Array.isArray(json)) return false;
+    const nodes = Object.values(json);
+    return nodes.length > 0 && nodes.every(n => n && typeof n.class_type === "string" && n.inputs && typeof n.inputs === "object");
+  }
+
+  function unique(fields){
+    const seen = new Set();
+    return fields.filter(f => f && !seen.has(tagOf(f)) && seen.add(tagOf(f)));
+  }
+
+  // The input that really holds a value: follows a link back to a primitive node.
+  function resolveField(wf, node, key, seen){
+    if(!wf[node]) return null;
+    const value = wf[node].inputs[key];
+    if(value === undefined) return null;
+    if(!isLink(value)) return { node: String(node), key };
+    const source = String(value[0]);
+    seen = seen || new Set();
+    if(!wf[source] || seen.has(source)) return null;
+    seen.add(source);
+    const next = [key, "value", "int", "float", "seed", "string"].find(k => k in wf[source].inputs);
+    return next ? resolveField(wf, source, next, seen) : null;
+  }
+
+  function fieldsNamed(wf, names){
+    return unique(Object.keys(wf).flatMap(id => names.map(key => resolveField(wf, id, key))));
+  }
+
+  // Walk back from a conditioning link to the text box that feeds it.
+  function textFieldsFrom(wf, link, side){
+    const queue = [String(link[0])], seen = new Set();
+    while(queue.length){
+      const id = queue.shift();
+      if(seen.has(id) || !wf[id]) continue;
+      seen.add(id);
+      const node = wf[id];
+      if(side === "negative" && /zeroout/i.test(node.class_type)) continue;
+      const here = TEXT_KEYS.filter(k => typeof node.inputs[k] === "string");
+      if(here.length) return here.map(k => ({ node: id, key: k }));
+      const sided = "positive" in node.inputs && "negative" in node.inputs;
+      for(const [key, value] of Object.entries(node.inputs)){
+        if(!isLink(value)) continue;
+        if(sided ? key === side : (TEXT_KEYS.includes(key) || /^conditioning/.test(key))) queue.push(String(value[0]));
+      }
+    }
+    return [];
+  }
+
+  function promptFields(wf, side){
+    const starts = [];
+    for(const id of Object.keys(wf)){
+      const inputs = wf[id].inputs;
+      if(isLink(inputs[side])) starts.push(inputs[side]);
+      else if(side === "positive" && /guider/i.test(wf[id].class_type) && isLink(inputs.conditioning)) starts.push(inputs.conditioning);
+    }
+    const found = unique(starts.flatMap(link => textFieldsFrom(wf, link, side)));
+    if(found.length) return found;
+    return Object.keys(wf)
+      .filter(id => typeof wf[id].inputs.text === "string" && nodeTitle(wf, id).toLowerCase().includes(side))
+      .map(id => ({ node: id, key: "text" }));
+  }
+
+  // The node that sets the picture size: whatever feeds a sampler's latent input.
+  function sizeNode(wf){
+    const hasSize = id => "width" in wf[id].inputs && "height" in wf[id].inputs;
+    const queue = Object.keys(wf).map(id => wf[id].inputs.latent_image).filter(isLink).map(l => String(l[0]));
+    const seen = new Set(), found = [];
+    while(queue.length){
+      const id = queue.shift();
+      if(seen.has(id) || !wf[id]) continue;
+      seen.add(id);
+      if(hasSize(id)) found.push(id);
+      for(const [key, value] of Object.entries(wf[id].inputs)){
+        if(isLink(value) && !/model|clip|vae/i.test(key)) queue.push(String(value[0]));
+      }
+    }
+    return found.find(id => "batch_size" in wf[id].inputs) || found[0]
+      || Object.keys(wf).find(id => hasSize(id) && /latent/i.test(wf[id].class_type)) || null;
+  }
+
+  // A node that takes both a model and the reference picture, such as a face or style adapter.
+  function findAdapter(wf, image){
+    if(!image) return null;
+    const fedByImage = (link, seen) => {
+      const id = String(link[0]);
+      if(id === image.node) return true;
+      if(seen.has(id) || !wf[id]) return false;
+      seen.add(id);
+      return Object.entries(wf[id].inputs).some(([k, v]) => k !== "model" && isLink(v) && fedByImage(v, seen));
+    };
+    const id = Object.keys(wf).find(n => isLink(wf[n].inputs.model) && Object.entries(wf[n].inputs)
+      .some(([k, v]) => /image|face|reference/i.test(k) && !/latent/i.test(k) && isLink(v) && fedByImage(v, new Set())));
+    return id ? { node: id, bypass: wf[id].inputs.model } : null;
+  }
+
+  function analyzeWorkflow(wf, mapping){
+    mapping = mapping || {};
+    const chosen = (name, auto) => {
+      if(mapping[name] === "none") return [];
+      if(!mapping[name]) return auto();
+      const cut = mapping[name].indexOf("|");
+      const f = { node: mapping[name].slice(0, cut), key: mapping[name].slice(cut + 1) };
+      return wf[f.node] && f.key in wf[f.node].inputs ? [f] : auto();
+    };
+
+    const positive = chosen("positive", () => {
+      const traced = promptFields(wf, "positive");
+      if(traced.length) return traced;
+      const first = Object.keys(wf).find(id => /textencode/i.test(wf[id].class_type) && typeof wf[id].inputs.text === "string");
+      return first ? [{ node: first, key: "text" }] : [];
+    });
+    const taken = new Set(positive.map(tagOf));
+    const negative = chosen("negative", () => promptFields(wf, "negative").filter(f => !taken.has(tagOf(f))));
+
+    const main = sizeNode(wf);
+    const sized = key => {
+      const first = main && resolveField(wf, main, key);
+      return first ? unique([first, ...fieldsNamed(wf, [key])]) : [];
+    };
+
+    const image = chosen("image", () => {
+      const loaders = Object.keys(wf).filter(id => /loadimage/i.test(wf[id].class_type) && typeof wf[id].inputs.image === "string");
+      loaders.sort((a, b) => /reference|face|upload/i.test(nodeTitle(wf, b)) - /reference|face|upload/i.test(nodeTitle(wf, a)));
+      return loaders.map(id => ({ node: id, key: "image" }));
+    });
+
+    const roles = {
+      positive, negative, image,
+      width: sized("width"),
+      height: sized("height"),
+      batch: main && resolveField(wf, main, "batch_size") ? [resolveField(wf, main, "batch_size")] : [],
+      steps: fieldsNamed(wf, ["steps"]),
+      cfg: fieldsNamed(wf, ["cfg"]),
+      guidance: fieldsNamed(wf, ["guidance"]),
+      sampler: fieldsNamed(wf, ["sampler_name"]),
+      scheduler: fieldsNamed(wf, ["scheduler"]),
+      denoise: fieldsNamed(wf, ["denoise"]),
+      seed: fieldsNamed(wf, ["seed", "noise_seed"]),
+      prefix: fieldsNamed(wf, ["filename_prefix"])
+    };
+
+    const models = Object.keys(wf).flatMap(id => Object.entries(wf[id].inputs)
+      .filter(([k, v]) => typeof v === "string" && (MODEL_FILE.test(v) || MODEL_KEY.test(k)))
+      .map(([k]) => ({ node: id, key: k })));
+
+    const extraNodes = Object.keys(wf).filter(id => /upscale|refine|hires/i.test(wf[id].class_type) && !/loader/i.test(wf[id].class_type));
+
+    const warnings = [];
+    if(!positive.length) warnings.push("No prompt box found. Pick it under Node mapping.");
+    if(!roles.seed.length) warnings.push("No seed input found, so results may repeat.");
+
+    return { roles, models, extraNodes, adapter: findAdapter(wf, image[0]), warnings };
+  }
+
+  /* ---------- Building one job ---------- */
+  function buildPrompt(wf, analysis, job){
+    const out = JSON.parse(JSON.stringify(wf));
+    const set = (f, v) => { if(out[f.node]) out[f.node].inputs[f.key] = v; };
+    const roles = analysis.roles;
+
+    // A changed setting goes to every input that held the same value as the main one,
+    // so a second pass with its own values (hires fix) is left alone.
+    for(const [role, value] of Object.entries(job.settings || {})){
+      const list = roles[role] || [];
+      if(!list.length || value === "" || value === null || Number.isNaN(value)) continue;
+      const original = inputOf(wf, list[0]);
+      list.filter(f => inputOf(wf, f) === original).forEach(f => set(f, value));
+    }
+    // Exact choices (models, adapter and upscale fields) win over the general settings.
+    for(const [tag, value] of Object.entries(job.fields || {})){
+      const cut = tag.indexOf("|"), node = tag.slice(0, cut), key = tag.slice(cut + 1);
+      if(out[node] && key in out[node].inputs) out[node].inputs[key] = value;
+    }
+
+    roles.positive.forEach(f => set(f, job.prompt));
+    if(job.negative != null) roles.negative.forEach(f => set(f, job.negative));
+    roles.seed.forEach(f => set(f, job.seed));
+    if(job.prefix) roles.prefix.forEach(f => set(f, job.prefix));
+
+    if(job.image && roles.image.length) set(roles.image[0], job.image);
+    else if(!job.image && analysis.adapter){
+      // No picture for this job: connect everything straight to the model behind the adapter.
+      for(const node of Object.values(out)){
+        for(const [key, v] of Object.entries(node.inputs)){
+          if(isLink(v) && String(v[0]) === analysis.adapter.node && v[1] === 0) node.inputs[key] = analysis.adapter.bypass.slice();
+        }
+      }
+    }
+    return out;
+  }
+
+  /* ---------- Reading ComfyUI's answers ---------- */
+  function comboOptions(spec){
+    if(!Array.isArray(spec)) return null;
+    if(Array.isArray(spec[0])) return spec[0];
+    return spec[1] && Array.isArray(spec[1].options) ? spec[1].options : null;
+  }
+
+  // Finds the same model file under this server's folder style or subfolder.
+  function matchModel(value, options){
+    if(options.includes(value)) return value;
+    const flat = s => String(s).replace(/\\/g, "/").toLowerCase();
+    const same = options.filter(o => flat(o) === flat(value));
+    if(same.length === 1) return same[0];
+    const base = s => flat(s).split("/").pop();
+    const named = options.filter(o => base(o) === base(value));
+    return named.length === 1 ? named[0] : null;
+  }
+
+  function collectOutputs(entry){
+    const all = [];
+    for(const node of Object.values((entry && entry.outputs) || {})){
+      for(const list of Object.values(node)){
+        if(!Array.isArray(list)) continue;
+        for(const item of list){
+          if(item && item.filename) all.push({ filename: item.filename, subfolder: item.subfolder || "", type: item.type || "output" });
+        }
+      }
+    }
+    const saved = all.filter(f => f.type === "output");
+    return saved.length ? saved : all;
+  }
+
+  function executionError(entry){
+    const status = entry && entry.status;
+    if(!status || status.status_str !== "error") return null;
+    const message = (status.messages || []).find(m => m[0] === "execution_error");
+    return (message && message[1] && message[1].exception_message) || "ComfyUI reported an error.";
+  }
+
+  function rejectionText(data, httpStatus){
+    const lines = [(data && data.error && data.error.message) || "ComfyUI refused the job (HTTP " + httpStatus + ")."];
+    for(const [id, node] of Object.entries((data && data.node_errors) || {})){
+      for(const e of node.errors || []) lines.push((node.class_type || "node " + id) + ": " + e.message + (e.details ? " (" + e.details + ")" : ""));
+    }
+    return lines.join(" ");
+  }
+
+  // Common shapes at about the same pixel count as the workflow's own size.
+  function presetSizes(width, height, step){
+    const area = width * height;
+    const snap = v => Math.max(step, Math.round(v / step) * step);
+    const shapes = [["1:1",1,1], ["16:9",16,9], ["9:16",9,16], ["4:3",4,3], ["3:4",3,4]];
+    return [["Workflow", width, height], ...shapes.map(([label, a, b]) => [label, snap(Math.sqrt(area * a / b)), snap(Math.sqrt(area * b / a))])];
+  }
+
+  return { DEFAULT_SERVER, normalizeServerUrl, parseCSV, csvToRows, defaultTemplate, safeName, fileLabel, uniqueNames,
+    isLink, isApiWorkflow, inputOf, nodeTitle, analyzeWorkflow, buildPrompt, comboOptions, matchModel,
+    collectOutputs, executionError, rejectionText, presetSizes };
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+
+const el = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const state = {
+  server: Core.DEFAULT_SERVER,
+  workflow: null, workflowName: "", analysis: null,
+  mapping: {}, settings: {}, fields: {}, negative: null, prefix: "",
+  template: "image_{n}", templateEdited: false,
+  seedMode: "random", fixedSeed: 0,
+  columns: [], notes: [], jobs: [],
+  info: {},                       // node class -> ComfyUI's own description of it
+  clientId: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2),
+  running: false, paused: false, stopRequested: false, ws: null, pending: new Map()
+};
+
+/* ---------- log ---------- */
+function log(msg, kind){
+  const box = el("logBox"), line = document.createElement("div");
+  line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+  if(kind) line.className = "l-" + kind;
+  box.appendChild(line);
+  while(box.children.length > 300) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function status(id, text, kind){
+  el(id).textContent = text;
+  el(id).className = "status-line" + (kind ? " " + kind : "");
+}
+
+/* ---------- storage (IndexedDB, stays in this browser) ---------- */
+let dbPromise = null;
+function openDB(){
+  if(!dbPromise) dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open("batchStudio", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("jobs", { keyPath: "id" });
+      req.result.createObjectStore("meta", { keyPath: "key" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+async function store(name, mode, action){
+  try{
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(name, mode), req = action(tx.objectStore(name));
+      tx.oncomplete = () => resolve(req && req.result);
+      tx.onerror = () => reject(tx.error);
+    });
+  }catch(e){ log("Storage warning: " + e.message, "err"); return undefined; }
+}
+function saveJob(job){
+  const copy = Object.assign({}, job);
+  delete copy._thumbUrl; delete copy._result; delete copy._bar;
+  return store("jobs", "readwrite", s => s.put(copy));
+}
+function persist(){
+  const keys = ["server","workflow","workflowName","mapping","settings","fields","negative","prefix","template","templateEdited","seedMode","fixedSeed","columns","notes"];
+  const value = {};
+  keys.forEach(k => { value[k] = state[k]; });
+  return store("meta", "readwrite", s => s.put({ key: "session", value }));
+}
+
+/* ---------- workflow ---------- */
+const ROLE_INPUTS = { width:"widthInput", height:"heightInput", batch:"batchInput", steps:"stepsInput", cfg:"cfgInput",
+  guidance:"guidanceInput", sampler:"samplerInput", scheduler:"schedulerInput", denoise:"denoiseInput" };
+
+function analyze(){ state.analysis = Core.analyzeWorkflow(state.workflow, state.mapping); }
+const originalOf = role => {
+  const list = state.analysis.roles[role];
+  return list.length ? Core.inputOf(state.workflow, list[0]) : null;
+};
+function specOf(field){
+  const info = state.info[state.workflow[field.node].class_type];
+  const input = info && info.input;
+  return input && ((input.required && input.required[field.key]) || (input.optional && input.optional[field.key]));
+}
+const fieldLabel = f => Core.nodeTitle(state.workflow, f.node) + " (#" + f.node + "): " + f.key;
+
+function loadWorkflow(json, name){
+  if(!Core.isApiWorkflow(json)){
+    status("workflowStatus", "This is not an API-format workflow. In ComfyUI use Workflow, then Export (API).", "err");
+    return;
+  }
+  Object.assign(state, { workflow: json, workflowName: name, mapping: {}, settings: {}, fields: {} });
+  analyze();
+  state.negative = originalOf("negative");
+  state.prefix = originalOf("prefix") === null ? "" : String(originalOf("prefix"));
+  renderWorkflow();
+  renderJobs();
+  persist();
+  fetchInfo();
+}
+
+function option(select, value, text){
+  const o = document.createElement("option");
+  o.value = value; o.textContent = text;
+  select.appendChild(o);
+  return o;
+}
+
+function renderMapping(){
+  const wf = state.workflow;
+  const texts = [], images = [];
+  for(const [id, node] of Object.entries(wf)){
+    for(const [key, v] of Object.entries(node.inputs)){
+      if(typeof v !== "string") continue;
+      if(key === "image") images.push({ node: id, key });
+      else if(!/_name\d?$|^sampler|^scheduler|filename_prefix/.test(key)) texts.push({ node: id, key });
+    }
+  }
+  for(const [selectId, role, choices] of [["mapPositive","positive",texts], ["mapNegative","negative",texts], ["mapImage","image",images]]){
+    const select = el(selectId), auto = state.analysis.roles[role][0];
+    select.textContent = "";
+    option(select, "", "Automatic: " + (auto && !state.mapping[role] ? fieldLabel(auto) : "let the app decide"));
+    option(select, "none", "None");
+    choices.forEach(f => option(select, f.node + "|" + f.key, fieldLabel(f)));
+    select.value = state.mapping[role] || "";
+  }
+  el("mappingDetails").style.display = "block";
+}
+
+function renderWorkflow(){
+  const a = state.analysis;
+  el("workflowLabel").textContent = state.workflowName || "workflow loaded";
+  el("workflowDrop").classList.add("small-ok");
+  if(a.warnings.length) status("workflowStatus", a.warnings.join(" "), "err");
+  else status("workflowStatus", "Workflow read: " + Object.keys(state.workflow).length + " nodes." +
+    (a.roles.image.length && !a.adapter ? " It takes a reference image, so give every job one." : ""), "ok");
+  renderMapping();
+
+  for(const [role, id] of Object.entries(ROLE_INPUTS)){
+    const has = a.roles[role].length > 0;
+    document.querySelector('[data-role="' + role + '"]').style.display = has ? "" : "none";
+    el(id).value = !has ? "" : (role in state.settings ? state.settings[role] : originalOf(role));
+  }
+  el("sizeCard").style.display = a.roles.width.length ? "" : "none";
+  el("qualityCard").style.display = ["steps","cfg","guidance","sampler","scheduler","denoise"].some(r => a.roles[r].length) ? "" : "none";
+  el("presetSelect").value = "steps" in state.settings ? "custom" : "default";
+
+  el("negativeWrap").style.display = a.roles.negative.length ? "" : "none";
+  el("negativeInput").value = state.negative || "";
+  el("prefixWrap").style.display = a.roles.prefix.length ? "" : "none";
+  el("prefixInput").value = state.prefix;
+  el("imageNote").textContent = a.roles.image.length
+    ? "Click a job's thumbnail to give it a different image."
+    : "This workflow has no image input, so reference images are not used.";
+
+  renderSizePills();
+  renderModels();
+  renderExtras();
+}
+
+function renderSizePills(){
+  const box = el("sizePills"), a = state.analysis;
+  box.textContent = "";
+  if(!a.roles.width.length || !a.roles.height.length) return;
+  const spec = specOf(a.roles.width[0]);
+  const step = Math.max(16, (spec && spec[1] && spec[1].step) || 8);
+  for(const [label, w, h] of Core.presetSizes(originalOf("width"), originalOf("height"), step)){
+    const pill = document.createElement("span");
+    pill.className = "pill";
+    pill.textContent = label + " " + w + "×" + h;
+    pill.addEventListener("click", () => {
+      state.settings.width = w; state.settings.height = h;
+      el("widthInput").value = w; el("heightInput").value = h;
+      persist();
+    });
+    box.appendChild(pill);
+  }
+}
+
+// Model files named in the workflow, matched against what this ComfyUI actually has.
+function modelValue(f){
+  const tag = f.node + "|" + f.key;
+  return tag in state.fields ? state.fields[tag] : Core.inputOf(state.workflow, f);
+}
+function missingModels(){
+  return state.analysis.models.filter(f => {
+    const options = Core.comboOptions(specOf(f));
+    return options && !options.includes(modelValue(f));
+  });
+}
+function renderModels(){
+  const box = el("modelFields"), list = state.analysis ? state.analysis.models : [];
+  box.textContent = "";
+  el("modelsCard").style.display = list.length ? "" : "none";
+  let unknown = false, missing = 0;
+  for(const f of list){
+    const tag = f.node + "|" + f.key;
+    const label = document.createElement("label");
+    label.textContent = fieldLabel(f);
+    box.appendChild(label);
+    const options = Core.comboOptions(specOf(f));
+    if(!options){
+      unknown = true;
+      const input = document.createElement("input");
+      input.type = "text"; input.value = modelValue(f); input.disabled = true;
+      box.appendChild(input);
+      continue;
+    }
+    const match = Core.matchModel(modelValue(f), options);
+    if(match && match !== modelValue(f)){ state.fields[tag] = match; persist(); }
+    const select = document.createElement("select");
+    if(!match){ option(select, "", "Not on this server: " + modelValue(f)).disabled = true; missing++; }
+    options.forEach(o => option(select, o, o));
+    select.value = match || "";
+    select.addEventListener("change", () => { state.fields[tag] = select.value; persist(); renderModels(); });
+    box.appendChild(select);
+  }
+  el("modelsNote").textContent = unknown ? "Test the connection to choose from the models on your ComfyUI."
+    : missing ? "Pick a replacement for each missing model before starting." : "";
+}
+
+function renderExtras(){
+  const box = el("extraFields"), a = state.analysis, wf = state.workflow;
+  box.textContent = "";
+  if(!a) return;
+  const nodes = [...new Set([a.adapter && a.adapter.node, ...a.extraNodes].filter(Boolean))];
+  const models = new Set(a.models.map(f => f.node + "|" + f.key));
+  for(const id of nodes){
+    for(const [key, value] of Object.entries(wf[id].inputs)){
+      const tag = id + "|" + key;
+      if(Core.isLink(value) || models.has(tag) || ["seed","noise_seed","filename_prefix","image"].includes(key)) continue;
+      const current = tag in state.fields ? state.fields[tag] : value;
+      const label = document.createElement("label");
+      label.textContent = fieldLabel({ node: id, key });
+      const options = Core.comboOptions(specOf({ node: id, key }));
+      const input = document.createElement(options ? "select" : "input");
+      if(options) options.forEach(o => option(input, o, o));
+      else input.type = typeof value === "boolean" ? "checkbox" : typeof value === "number" ? "number" : "text";
+      if(input.type === "checkbox") input.checked = current; else input.value = current;
+      if(input.type === "number") input.step = Number.isInteger(value) ? 1 : 0.01;
+      input.addEventListener("change", () => {
+        if(input.type === "checkbox") state.fields[tag] = input.checked;
+        else if(typeof value === "number"){ if(input.value === "") delete state.fields[tag]; else state.fields[tag] = Number(input.value); }
+        else state.fields[tag] = input.value;
+        persist();
+      });
+      box.appendChild(label);
+      box.appendChild(input);
+    }
+  }
+  el("extrasNote").textContent = a.adapter ? "Jobs without a reference image skip the adapter and use the base model." : "";
+  el("extrasCard").style.display = box.children.length ? "" : "none";
+}
+
+function fillLists(){
+  const a = state.analysis;
+  for(const [role, listId] of [["sampler","samplerList"], ["scheduler","schedulerList"]]){
+    if(!a.roles[role].length) continue;
+    const options = Core.comboOptions(specOf(a.roles[role][0]));
+    if(!options) continue;
+    el(listId).textContent = "";
+    options.forEach(o => option(el(listId), o, o));
+  }
+  for(const [role, id] of Object.entries(ROLE_INPUTS)){
+    const spec = a.roles[role].length && specOf(a.roles[role][0]);
+    if(!spec || !spec[1] || el(id).type !== "number") continue;
+    ["min","max","step"].forEach(k => { if(k in spec[1]) el(id)[k] = spec[1][k]; });
+  }
+}
+
+async function fetchInfo(){
+  if(!state.workflow) return;
+  const classes = [...new Set(Object.values(state.workflow).map(n => n.class_type))];
+  await Promise.all(classes.map(async c => {
+    try{
+      const res = await fetch(state.server + "/object_info/" + encodeURIComponent(c));
+      if(!res.ok) return;
+      const data = await res.json();
+      if(data[c]) state.info[c] = data[c];
+    }catch(e){ /* not reachable yet: keep the workflow's own values */ }
+  }));
+  renderSizePills(); renderModels(); renderExtras(); fillLists();
+}
+
+el("workflowInput").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  try{ loadWorkflow(JSON.parse(await f.text()), f.name); }
+  catch(err){ status("workflowStatus", "Could not read the file: " + err.message, "err"); }
+  e.target.value = "";
+});
+
+for(const [selectId, role] of [["mapPositive","positive"], ["mapNegative","negative"], ["mapImage","image"]]){
+  el(selectId).addEventListener("change", e => {
+    state.mapping[role] = e.target.value;
+    analyze();
+    if(role === "negative") state.negative = originalOf("negative");
+    renderWorkflow(); renderJobs(); persist(); fetchInfo();
+  });
+}
+
+/* ---------- settings ---------- */
+for(const [role, id] of Object.entries(ROLE_INPUTS)){
+  el(id).addEventListener("input", e => {
+    const t = e.target;
+    if(t.value === "") delete state.settings[role];
+    else state.settings[role] = t.type === "number" ? Number(t.value) : t.value;
+    if(role === "steps") el("presetSelect").value = "custom";
+    persist();
+  });
+}
+el("presetSelect").addEventListener("change", e => {
+  const base = originalOf("steps"), choice = e.target.value;
+  if(choice === "custom") return;
+  if(choice === "default") delete state.settings.steps;
+  else state.settings.steps = choice === "draft" ? Math.max(Math.min(4, base), Math.round(base * 0.6)) : Math.round(base * 1.75);
+  el("stepsInput").value = "steps" in state.settings ? state.settings.steps : base;
+  persist();
+});
+el("negativeInput").addEventListener("input", e => { state.negative = e.target.value; persist(); });
+el("prefixInput").addEventListener("input", e => { state.prefix = e.target.value; persist(); });
+el("templateInput").addEventListener("input", e => { state.template = e.target.value; state.templateEdited = true; persist(); renderJobs(); });
+el("serverInput").addEventListener("change", e => {
+  state.server = Core.normalizeServerUrl(e.target.value);
+  e.target.value = state.server;
+  state.info = {};
+  showConnection("Not tested yet.");
+  persist();
+});
+el("seedMode").addEventListener("change", e => {
+  state.seedMode = e.target.value;
+  if(state.seedMode === "fixed" && !state.fixedSeed) state.fixedSeed = randomSeed();
+  showSeed();
+  persist();
+});
+el("fixedSeedInput").addEventListener("input", e => { state.fixedSeed = parseInt(e.target.value, 10) || 0; persist(); });
+function showSeed(){
+  el("seedMode").value = state.seedMode;
+  el("fixedSeedInput").style.display = state.seedMode === "fixed" ? "block" : "none";
+  el("fixedSeedInput").value = state.fixedSeed || "";
+}
+function randomSeed(){
+  let max = 900000000000000;
+  for(const f of (state.analysis ? state.analysis.roles.seed : [])){
+    const spec = specOf(f);
+    if(spec && spec[1] && spec[1].max < max) max = spec[1].max;
+  }
+  return Math.floor(Math.random() * max) + 1;
+}
+
+function showConnection(text, kind){
+  status("connStatus", text, kind);
+  el("connPill").textContent = kind === "ok" ? "Connected" : "Not connected";
+  el("connPill").className = "conn" + (kind ? " " + kind : "");
+  el("stepConnect").className = kind === "ok" ? "done" : "";
+}
+// True when the server can be reached. A failing status check alone must not block a batch.
+async function testConnection(){
+  let res;
+  try{ res = await fetch(state.server + "/system_stats"); }
+  catch(e){
+    showConnection("Could not reach ComfyUI at " + state.server + " (" + e.message + "). Check it is running with --enable-cors-header.", "err");
+    log("Connection failed: " + e.message, "err");
+    return false;
+  }
+  if(!res.ok){
+    const problem = "ComfyUI answered, but its status check failed (HTTP " + res.status + "). Its console may show why.";
+    showConnection(problem, "err");
+    log(problem, "err");
+    return true;
+  }
+  const data = await res.json().catch(() => ({}));
+  showConnection("Connected to ComfyUI " + ((data.system && data.system.comfyui_version) || "") + ".", "ok");
+  return true;
+}
+async function connect(){
+  state.server = Core.normalizeServerUrl(el("serverInput").value);
+  el("serverInput").value = state.server;
+  status("connStatus", "Testing...");
+  if(await testConnection()){ persist(); fetchInfo(); }
+}
+el("btnTestConn").addEventListener("click", connect);
+el("connPill").addEventListener("click", connect);
+
+/* ---------- drag and drop onto any upload box ---------- */
+for(const zone of document.querySelectorAll(".filebtn")){
+  const input = zone.querySelector("input[type=file]");
+  ["dragenter","dragover"].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave","drop"].forEach(t => zone.addEventListener(t, () => zone.classList.remove("over")));
+  zone.addEventListener("drop", e => {
+    e.preventDefault();
+    if(!e.dataTransfer.files.length) return;
+    input.files = e.dataTransfer.files;
+    input.dispatchEvent(new Event("change"));
+  });
+}
+// A file dropped beside a box must not replace the page.
+["dragover","drop"].forEach(t => window.addEventListener(t, e => e.preventDefault()));
+
+/* ---------- notes ---------- */
+function showNotes(){
+  if(!state.notes.length) return;
+  el("notesLabel").textContent = state.notes.map(n => n.name).join(", ");
+  el("notesDrop").classList.add("small-ok");
+  el("notesView").textContent = state.notes.map(n => "== " + n.name + " ==\n" + n.text).join("\n\n");
+  el("notesDetails").style.display = "block";
+}
+el("notesInput").addEventListener("change", async e => {
+  state.notes = await Promise.all([...e.target.files].map(async f => ({ name: f.name, text: await f.text() })));
+  showNotes();
+  persist();
+});
+
+/* ---------- jobs ---------- */
+function showTemplate(){ el("templateInput").value = state.template; }
+
+el("csvInput").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  e.target.value = "";
+  if(state.running){ log("Stop the batch before loading another CSV.", "err"); return; }
+  try{
+    const { columns, rows } = Core.csvToRows(await f.text());
+    if(!rows.length) throw new Error("No rows found.");
+    state.columns = columns;
+    if(!state.templateEdited) state.template = Core.defaultTemplate(columns);
+    state.jobs = rows.map((row, i) => ({
+      id: "job_" + String(i).padStart(6, "0"), row, seed: null, status: "pending", progress: 0, error: "",
+      imageBlob: null, imageName: "", outputs: []
+    }));
+    el("csvLabel").textContent = f.name;
+    el("csvDrop").classList.add("small-ok");
+    status("csvStatus", rows.length + " job(s) loaded.", "ok");
+    await store("jobs", "readwrite", s => s.clear());
+    for(const job of state.jobs) await saveJob(job);
+    showTemplate(); persist(); renderJobs();
+    log("Loaded " + rows.length + " jobs from " + f.name, "ok");
+  }catch(err){ status("csvStatus", "Could not read the CSV: " + err.message, "err"); }
+});
+
+let bulkImage = null, imageTarget = null;
+el("bulkImageInput").addEventListener("change", e => {
+  bulkImage = e.target.files[0] || null;
+  if(!bulkImage) return;
+  el("bulkImageLabel").textContent = bulkImage.name;
+  el("bulkImageDrop").classList.add("small-ok");
+});
+async function setImage(job, file){
+  if(job._thumbUrl){ URL.revokeObjectURL(job._thumbUrl); job._thumbUrl = null; }
+  job.imageBlob = file;
+  job.imageName = file ? file.name : "";
+  await saveJob(job);
+}
+el("btnApplyBulkImage").addEventListener("click", async () => {
+  if(!bulkImage){ log("Choose an image first.", "err"); return; }
+  if(!state.jobs.length){ log("Load a CSV first.", "err"); return; }
+  for(const job of state.jobs) await setImage(job, bulkImage);
+  renderJobs();
+  log("Applied the reference image to " + state.jobs.length + " jobs.", "ok");
+});
+el("btnClearAllImages").addEventListener("click", async () => {
+  for(const job of state.jobs) await setImage(job, null);
+  renderJobs();
+  log("Cleared reference images from all jobs.");
+});
+el("hiddenImageInput").addEventListener("change", async e => {
+  const f = e.target.files[0], job = state.jobs.find(j => j.id === imageTarget);
+  if(f && job){ await setImage(job, f); renderJobs(); }
+  e.target.value = "";
+  imageTarget = null;
+});
+
+const expanded = new Set();
+function cell(tr, text, className){
+  const td = document.createElement("td");
+  if(text !== undefined) td.textContent = text;
+  if(className) td.className = className;
+  tr.appendChild(td);
+  return td;
+}
+function ghostButton(text, onClick){
+  const b = document.createElement("button");
+  b.className = "ghost"; b.textContent = text;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function renderJobs(){
+  const total = state.jobs.length;
+  el("jobCountLabel").textContent = total ? "(" + total + " jobs)" : "";
+  el("jobsTableWrap").style.display = total ? "block" : "none";
+  el("jobsEmpty").style.display = total ? "none" : "block";
+  el("stepWorkflow").className = state.workflow ? "done" : "";
+  const body = el("jobsBody");
+  body.textContent = "";
+  state.jobs.forEach((job, i) => {
+    const tr = document.createElement("tr");
+    cell(tr, i + 1);
+
+    const imageCell = cell(tr);
+    const slot = document.createElement(job.imageBlob ? "img" : "div");
+    slot.className = job.imageBlob ? "thumb" : "thumb-slot";
+    if(job.imageBlob){
+      if(!job._thumbUrl) job._thumbUrl = URL.createObjectURL(job.imageBlob);
+      slot.src = job._thumbUrl; slot.title = "Click to replace"; slot.style.cursor = "pointer";
+    } else slot.textContent = "no image";
+    slot.addEventListener("click", () => { imageTarget = job.id; el("hiddenImageInput").click(); });
+    imageCell.appendChild(slot);
+
+    cell(tr, Core.fileLabel(state.template, job.row, i, total));
+
+    const promptCell = cell(tr, undefined, "prompt-cell");
+    const text = document.createElement("div");
+    text.className = "txt" + (expanded.has(job.id) ? " expanded" : "");
+    text.textContent = job.row.prompt;
+    text.addEventListener("click", () => { if(!expanded.delete(job.id)) expanded.add(job.id); renderJobs(); });
+    promptCell.appendChild(text);
+
+    cell(tr, job.seed === null ? "" : job.seed).style.fontFamily = "var(--mono)";
+
+    const statusCell = cell(tr);
+    const badge = document.createElement("span");
+    badge.className = "badge " + job.status; badge.textContent = job.status;
+    statusCell.appendChild(badge);
+    if(job.error){
+      const err = document.createElement("div");
+      err.className = "status-line err"; err.textContent = job.error;
+      statusCell.appendChild(err);
+    }
+    if(job.status === "running"){
+      const bar = document.createElement("div"), fill = document.createElement("div");
+      bar.className = "progress-wrap"; fill.className = "progress-bar";
+      fill.style.width = job.progress + "%";
+      bar.appendChild(fill);
+      statusCell.appendChild(bar);
+      job._bar = fill;
+    }
+    if(job.status === "failed"){
+      const retry = ghostButton("Retry", () => {
+        job.status = "pending"; job.error = ""; saveJob(job); renderJobs();
+        runBatch();
+      });
+      statusCell.append(document.createElement("br"), retry);
+    }
+
+    const resultCell = cell(tr);
+    if(job.status === "done" && job.outputs.length){
+      const file = job.outputs[0];
+      const link = document.createElement("a");
+      link.href = viewUrl(file); link.target = "_blank"; link.rel = "noopener";
+      if(/\.(png|jpe?g|webp|gif)$/i.test(file.filename)){
+        // The same element is reused on every redraw, so finished pictures don't flicker.
+        if(!job._result || job._result.getAttribute("src") !== link.getAttribute("href")){
+          job._result = document.createElement("img");
+          job._result.className = "thumb result"; job._result.alt = "Result";
+          job._result.src = link.getAttribute("href");
+        }
+        link.appendChild(job._result);
+      } else link.textContent = "open " + file.filename;
+      const label = job.outputs.length > 1 ? "download all " + job.outputs.length : "download";
+      resultCell.append(link, ghostButton(label, () => download([job], null)));
+    }
+    body.appendChild(tr);
+  });
+  updateOverall();
+}
+
+function updateOverall(){
+  const total = state.jobs.length;
+  const done = state.jobs.filter(j => j.status === "done").length;
+  const failed = state.jobs.filter(j => j.status === "failed").length;
+  el("overallLabel").textContent = total ? done + "/" + total + " done" + (failed ? ", " + failed + " failed" : "") : "No jobs loaded.";
+  el("overallBar").style.width = total ? Math.round(done / total * 100) + "%" : "0%";
+  el("btnRetryFailed").style.display = failed ? "inline-block" : "none";
+}
+
+/* ---------- downloads ---------- */
+function viewUrl(file){ return state.server + "/view?" + new URLSearchParams(file).toString(); }
+
+function downloadPlan(){
+  const plan = [];
+  state.jobs.forEach((job, i) => {
+    if(job.status !== "done") return;
+    const label = Core.fileLabel(state.template, job.row, i, state.jobs.length);
+    job.outputs.forEach((file, k) => plan.push({ job, file, label: label + (k ? "_" + (k + 1) : "") }));
+  });
+  const names = Core.uniqueNames(plan.map(p => p.label));
+  plan.forEach((p, i) => { p.name = names[i] + ((/\.[a-z0-9]+$/i.exec(p.file.filename) || [".png"])[0]); });
+  return plan;
+}
+
+async function saveBlob(blob, name, folder){
+  if(folder){
+    try{
+      const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return;
+    }catch(e){ log("Could not write to that folder (" + e.message + "), using a normal download.", "err"); }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function download(jobs, folder){
+  for(const item of downloadPlan().filter(p => jobs.includes(p.job))){
+    try{
+      const res = await fetch(viewUrl(item.file));
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      await saveBlob(await res.blob(), item.name, folder);
+      log("Downloaded " + item.name, "ok");
+    }catch(e){ log("Download failed for " + item.name + ": " + e.message, "err"); }
+    await sleep(150);
+  }
+}
+
+el("btnDownloadAll").addEventListener("click", async () => {
+  const done = state.jobs.filter(j => j.status === "done" && j.outputs.length);
+  if(!done.length){ log("No completed jobs to download yet.", "err"); return; }
+  let folder = null;
+  if("showDirectoryPicker" in window){
+    try{ folder = await window.showDirectoryPicker({ mode: "readwrite" }); }
+    catch(e){ if(e.name === "AbortError") return; }
+  }
+  await download(done, folder);
+});
+
+/* ---------- talking to ComfyUI ---------- */
+async function uploadImage(blob, name){
+  const form = new FormData();
+  form.append("image", blob, name);
+  form.append("overwrite", "false");
+  const res = await fetch(state.server + "/upload/image", { method: "POST", body: form });
+  if(!res.ok) throw new Error("Image upload failed: HTTP " + res.status);
+  const data = await res.json();
+  return data.subfolder ? data.subfolder + "/" + data.name : data.name;
+}
+
+async function queuePrompt(prompt){
+  const res = await fetch(state.server + "/prompt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, client_id: state.clientId })
+  });
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || !data.prompt_id) throw new Error(Core.rejectionText(data, res.status));
+  return data.prompt_id;
+}
+
+// Live progress. Completion is also polled, so a blocked WebSocket only loses the progress bar.
+function connectSocket(){
+  return new Promise(resolve => {
+    if(state.ws && state.ws.readyState === WebSocket.OPEN && state.ws.url.startsWith(state.server.replace(/^http/i, "ws"))){ resolve(); return; }
+    try{
+      const ws = new WebSocket(state.server.replace(/^http/i, "ws") + "/ws?clientId=" + state.clientId);
+      ws.onopen = () => resolve();
+      ws.onerror = () => { log("No live progress (WebSocket unavailable). Checking for results instead."); resolve(); };
+      ws.onmessage = evt => {
+        if(typeof evt.data !== "string") return;
+        let msg;
+        try{ msg = JSON.parse(evt.data); }catch(e){ return; }
+        const d = msg.data || {}, entry = d.prompt_id && state.pending.get(d.prompt_id);
+        if(!entry) return;
+        if(msg.type === "progress" && d.max){
+          const job = state.jobs.find(j => j.id === entry.jobId);
+          if(job){
+            job.progress = Math.round(d.value / d.max * 100);
+            if(job._bar) job._bar.style.width = job.progress + "%";
+          }
+        } else if(msg.type === "executing" && d.node === null) entry.check();
+        else if(msg.type === "execution_error") entry.fail(new Error(d.exception_message || "Execution error"));
+        else if(msg.type === "execution_interrupted") entry.fail(new Error("Execution interrupted"));
+      };
+      state.ws = ws;
+      setTimeout(resolve, 2000);
+    }catch(e){ resolve(); }
+  });
+}
+
+function waitForResult(promptId, jobId){
+  return new Promise((resolve, reject) => {
+    let timer = null;
+    const finish = (settle, value) => { clearInterval(timer); state.pending.delete(promptId); settle(value); };
+    const check = async () => {
+      try{
+        const res = await fetch(state.server + "/history/" + encodeURIComponent(promptId));
+        if(!res.ok) return;
+        const data = await res.json();
+        if(data[promptId] && state.pending.has(promptId)) finish(resolve, data[promptId]);
+      }catch(e){ /* try again on the next tick */ }
+    };
+    state.pending.set(promptId, { jobId, check, fail: err => finish(reject, err) });
+    timer = setInterval(check, 1500);
+  });
+}
+
+/* ---------- batch ---------- */
+async function processJob(job, index){
+  Object.assign(job, { error: "", progress: 0, outputs: [] });
+  if(job.seed === null) job.seed = state.seedMode === "fixed" ? state.fixedSeed : randomSeed();
+  const name = Core.fileLabel(state.template, job.row, index, state.jobs.length);
+  try{
+    let image = null;
+    if(job.imageBlob && state.analysis.roles.image.length){
+      job.status = "uploading"; renderJobs();
+      image = await uploadImage(job.imageBlob, job.imageName || job.id + ".png");
+    }
+    const prefix = String(state.prefix || "").replace(/[\\:*?"<>|]+/g, "-");
+    const prompt = Core.buildPrompt(state.workflow, state.analysis, {
+      prompt: job.row.prompt, negative: state.negative, seed: job.seed, image,
+      prefix: !prefix ? name : prefix.endsWith("/") ? prefix + name : prefix + "_" + name,
+      settings: state.settings, fields: state.fields
+    });
+    job.status = "queued"; renderJobs();
+    const promptId = await queuePrompt(prompt);
+    job.status = "running"; renderJobs();
+    const result = await waitForResult(promptId, job.id);
+    const failure = Core.executionError(result);
+    if(failure) throw new Error(failure);
+    job.outputs = Core.collectOutputs(result);
+    if(!job.outputs.length) throw new Error("ComfyUI returned no file. Check that the workflow ends in a Save node.");
+    job.status = "done"; job.progress = 100;
+    log(name + " completed.", "ok");
+  }catch(e){
+    job.status = "failed";
+    job.error = e.message || String(e);
+    log(name + " failed: " + job.error, "err");
+  }
+  await saveJob(job);
+  renderJobs();
+}
+
+function setControls(){
+  el("btnStart").disabled = state.running;
+  el("btnPause").disabled = !state.running;
+  el("btnStop").disabled = !state.running;
+  el("btnPause").style.display = state.running && state.paused ? "none" : "inline-block";
+  el("btnResume").style.display = state.running && state.paused ? "inline-block" : "none";
+}
+
+async function runBatch(){
+  if(state.running) return;
+  if(!state.workflow){ log("Upload a workflow first.", "err"); return; }
+  if(!state.jobs.length){ log("Upload a CSV first.", "err"); return; }
+  if(!state.analysis.roles.positive.length){ log("Choose where the prompt goes, under Node mapping.", "err"); return; }
+  Object.assign(state, { running: true, paused: false, stopRequested: false });
+  setControls();
+  let ready = await testConnection();
+  if(ready){
+    await fetchInfo();
+    const missing = missingModels();
+    if(missing.length){ log("Pick a model you have for: " + missing.map(fieldLabel).join(", "), "err"); ready = false; }
+  }
+  if(ready){
+    await connectSocket();
+    for(let i = 0; i < state.jobs.length && !state.stopRequested; i++){
+      while(state.paused && !state.stopRequested) await sleep(300);
+      if(!state.stopRequested && state.jobs[i].status !== "done") await processJob(state.jobs[i], i);
+    }
+    log(state.stopRequested ? "Batch stopped." : "Batch finished.", "ok");
+  }
+  state.running = false;
+  setControls();
+}
+
+el("btnStart").addEventListener("click", () => runBatch());
+el("btnPause").addEventListener("click", () => { state.paused = true; setControls(); log("Pausing after the current job."); });
+el("btnResume").addEventListener("click", () => { state.paused = false; setControls(); log("Resumed."); });
+el("btnStop").addEventListener("click", () => { state.stopRequested = true; state.paused = false; log("Stopping after the current job."); });
+el("btnRetryFailed").addEventListener("click", () => {
+  const failed = state.jobs.filter(j => j.status === "failed");
+  failed.forEach(j => { j.status = "pending"; j.error = ""; saveJob(j); });
+  renderJobs();
+  log(failed.length + " failed job(s) set back to pending.");
+  if(failed.length) runBatch();
+});
+el("btnClearAll").addEventListener("click", async () => {
+  if(!confirm("This clears all jobs, images and settings saved in this browser. Continue?")) return;
+  await store("jobs", "readwrite", s => s.clear());
+  await store("meta", "readwrite", s => s.clear());
+  location.reload();
+});
+
+/* ---------- restore ---------- */
+async function restore(){
+  const saved = await store("meta", "readonly", s => s.get("session"));
+  const jobs = (await store("jobs", "readonly", s => s.getAll())) || [];
+  if(saved) Object.assign(state, saved.value);
+  el("serverInput").value = state.server;
+  if(state.workflow){ analyze(); renderWorkflow(); fetchInfo(); }
+  if(jobs.length){
+    // A job cut off by a reload goes back in the queue.
+    jobs.forEach(j => { if(!["done","failed"].includes(j.status)) j.status = "pending"; });
+    state.jobs = jobs;
+    el("csvLabel").textContent = jobs.length + " jobs restored";
+    el("csvDrop").classList.add("small-ok");
+    el("restoreNotice").textContent = "Restored: " + jobs.filter(j => j.status === "done").length + "/" + jobs.length + " already done.";
+  }
+  showNotes(); showSeed(); showTemplate(); setControls(); renderJobs();
+  if(saved && await testConnection()) fetchInfo();
+}
+restore();
+
+})();
+</script>
+
+</body>
+</html>

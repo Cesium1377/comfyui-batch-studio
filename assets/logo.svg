@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Batch Studio">
+  <defs>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6cd86"/>
+      <stop offset="1" stop-color="#c4863a"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#1b1813"/>
+  <rect x="46" y="22" width="60" height="60" rx="12" fill="#1b1813" stroke="#6f5a34" stroke-width="5"/>
+  <rect x="34" y="34" width="60" height="60" rx="12" fill="#1b1813" stroke="#a9824a" stroke-width="5"/>
+  <rect x="20" y="44" width="64" height="64" rx="13" fill="url(#front)"/>
+  <circle cx="39" cy="63" r="7" fill="#1b1813"/>
+  <path d="M27 98 46 75 58 89 66 80 78 98Z" fill="#1b1813"/>
+</svg>
